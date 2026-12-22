@@ -1,11 +1,47 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { skills } from "@/lib/constants";
 import Image from "next/image";
+import { InteractiveGlobe } from "./InteractiveGlobe";
+import { Tilt3D } from "./Tilt3D";
+import { soundEngine } from "@/lib/sound";
+
+const STACK_DOMAINS = [
+  {
+    id: "fullstack",
+    label: "Full-Stack",
+    metrics: [
+      { name: "Next.js / React", level: 96 },
+      { name: "TypeScript", level: 94 },
+      { name: "Node.js / Express", level: 90 },
+      { name: "MongoDB / SQL", level: 88 },
+    ],
+  },
+  {
+    id: "mobile",
+    label: "Mobile",
+    metrics: [
+      { name: "React Native", level: 92 },
+      { name: "Expo / Native Modules", level: 88 },
+      { name: "Animations & Gestures", level: 90 },
+      { name: "App Store / Play Deploy", level: 86 },
+    ],
+  },
+  {
+    id: "web3",
+    label: "Web3 / AI",
+    metrics: [
+      { name: "Solidity / Smart Contracts", level: 86 },
+      { name: "Ethers.js / Wagmi", level: 89 },
+      { name: "GSAP / Spatial UI", level: 93 },
+      { name: "Docker / CI-CD", level: 84 },
+    ],
+  },
+] as const;
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,6 +51,9 @@ export function About() {
   const descriptionRef = useRef<HTMLParagraphElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
   const cardsContainerRef = useRef<HTMLDivElement>(null);
+  const [activeDomain, setActiveDomain] = useState<string>("fullstack");
+  const currentDomain =
+    STACK_DOMAINS.find((d) => d.id === activeDomain) ?? STACK_DOMAINS[0];
 
   useGSAP(
     () => {
@@ -131,99 +170,58 @@ export function About() {
         }
       });
 
-      // Desktop animations (768px and above)
+      // Desktop animations (768px and above) — smooth natural reveals without scroll pinning
       mm.add("(min-width: 768px)", () => {
-        // Main timeline with pinning
-        const mainTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top top",
-            end: "+=3000",
-            scrub: 1,
-            pin: true,
-            anticipatePin: 1,
-          },
-        });
-
-        // Stage 1: Fade in heading
-        mainTl.from(headingRef.current, {
+        gsap.from(headingRef.current, {
           scrollTrigger: {
             trigger: headingRef.current,
-            start: "top 100%",
-            end: "top 60%",
-            scrub: 1,
+            start: "top 85%",
+            toggleActions: "play none none none",
           },
           opacity: 0,
-          y: 100,
-          scale: 0.8,
-          duration: 1,
+          y: 40,
+          duration: 0.7,
+          ease: "power3.out",
         });
 
-        // Stage 2: Description slides in
-        mainTl.from(
-          descriptionRef.current,
-          {
+        gsap.from(descriptionRef.current, {
+          scrollTrigger: {
+            trigger: descriptionRef.current,
+            start: "top 85%",
+            toggleActions: "play none none none",
+          },
+          opacity: 0,
+          y: 30,
+          duration: 0.7,
+          delay: 0.1,
+          ease: "power3.out",
+        });
+
+        gsap.from(statsRef.current, {
+          scrollTrigger: {
+            trigger: statsRef.current,
+            start: "top 85%",
+            toggleActions: "play none none none",
+          },
+          opacity: 0,
+          y: 30,
+          duration: 0.7,
+          ease: "power3.out",
+        });
+
+        if (cards && cards.length > 0) {
+          gsap.from(cards, {
             scrollTrigger: {
-              trigger: headingRef.current,
-              start: "top 80%",
-              end: "top 50%",
-              scrub: 1,
+              trigger: cardsContainerRef.current,
+              start: "top 85%",
+              toggleActions: "play none none none",
             },
             opacity: 0,
             y: 50,
-            duration: 1,
-          },
-          "+=0.3"
-        );
-
-        // Stage 3: Stats counter animation
-        mainTl.from(
-          statsRef.current,
-          {
-            scrollTrigger: {
-              trigger: statsRef.current,
-              start: "top 60%",
-              end: "top 40%",
-              scrub: 1,
-            },
-            opacity: 0,
-            scale: 0.8,
-            duration: 1,
-          },
-          "+=0.3"
-        );
-
-        // Stage 4: 3D cards entrance
-        if (cards && cards.length > 0) {
-          mainTl.from(
-            cards,
-            {
-              scrollTrigger: {
-                trigger: cards,
-                start: "top 80%",
-                scrub: 1,
-              },
-              opacity: 0,
-              y: 200,
-              rotateX: -90,
-              stagger: 0.2,
-              duration: 1,
-              ease: "back.out(1.7)",
-            },
-            "+=0.5"
-          );
-
-          // Stage 5: Rotate cards for 3D effect
-          mainTl.to(
-            cards,
-            {
-              rotateY: 360,
-              stagger: 0.15,
-              duration: 1.5,
-              ease: "power2.inOut",
-            },
-            "+=0.3"
-          );
+            stagger: 0.12,
+            duration: 0.7,
+            ease: "power3.out",
+          });
         }
 
         // Counter animations for desktop
@@ -279,28 +277,39 @@ export function About() {
     { scope: sectionRef, dependencies: [] }
   );
 
+  const handleCardMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
+  };
+
   return (
     <section
       id="about"
       ref={sectionRef}
-      className="relative min-h-screen w-full overflow-hidden bg-slate-950"
+      className="relative min-h-screen w-full overflow-hidden bg-[#030308]"
     >
       {/* Background effects */}
-      <div className="absolute inset-0">
-        <div className="absolute top-1/3 left-1/4 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/3 right-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl" />
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-1/3 left-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-1/3 right-1/4 w-96 h-96 bg-violet-600/12 rounded-full blur-[120px]" />
       </div>
 
-      <div className="relative z-10 flex min-h-screen items-center justify-center px-6 py-20 md:px-12">
+      <div className="relative z-10 flex min-h-screen items-center justify-center px-6 py-24 md:px-12">
         <div className="max-w-7xl w-full">
           {/* Section Heading */}
           <div className="text-center mb-16">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/5 px-3.5 py-1 font-mono text-xs tracking-widest text-cyan-300 uppercase">
+              <span>01</span>
+              <span className="text-white/20">{"//"}</span>
+              <span>Profile</span>
+            </div>
             <h2
               ref={headingRef}
               className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 tracking-tight"
             >
               About{" "}
-              <span className="bg-linear-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-cyan-300 via-indigo-400 to-violet-400 bg-clip-text text-transparent">
                 Me
               </span>
             </h2>
@@ -338,6 +347,82 @@ export function About() {
             </div>
           </div>
 
+          {/* Interactive Mission Control Bento Row: Globe + Stack Telemetry */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-14">
+            {/* Draggable 3D Dot-Matrix Globe */}
+            <div
+              onMouseMove={handleCardMouseMove}
+              className="spotlight-card lg:col-span-5 rounded-2xl bg-[#080a16]/90 backdrop-blur-xl border border-white/10 p-6 overflow-hidden flex flex-col justify-between"
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span className="font-mono text-xs tracking-widest text-cyan-300 uppercase">
+                  GEO // TELEMETRY
+                </span>
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-emerald-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  UTC+5:30
+                </span>
+              </div>
+              <InteractiveGlobe />
+            </div>
+
+            {/* Interactive Stack Telemetry */}
+            <div
+              onMouseMove={handleCardMouseMove}
+              className="spotlight-card lg:col-span-7 rounded-2xl bg-[#080a16]/90 backdrop-blur-xl border border-white/10 p-6 sm:p-8 flex flex-col justify-between"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div>
+                  <span className="font-mono text-xs tracking-widest text-cyan-300 uppercase">
+                    SYS // CAPABILITY MATRIX
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-bold text-white mt-1">
+                    Interactive Stack Diagnostics
+                  </h3>
+                </div>
+                <div className="inline-flex items-center gap-1 rounded-xl bg-black/40 border border-white/10 p-1">
+                  {STACK_DOMAINS.map((domain) => {
+                    const active = domain.id === activeDomain;
+                    return (
+                      <button
+                        key={domain.id}
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setActiveDomain(domain.id);
+                        }}
+                        className={`px-3 py-1.5 rounded-lg font-mono text-xs transition-all ${
+                          active
+                            ? "bg-cyan-500/20 text-cyan-200 border border-cyan-400/35"
+                            : "text-slate-400 hover:text-white border border-transparent"
+                        }`}
+                      >
+                        {domain.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {currentDomain.metrics.map((metric) => (
+                  <div key={metric.name} className="space-y-1.5">
+                    <div className="flex items-center justify-between font-mono text-xs">
+                      <span className="text-slate-200">{metric.name}</span>
+                      <span className="text-cyan-300">{metric.level}%</span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-white/5 overflow-hidden border border-white/5">
+                      <div
+                        className="h-full rounded-full bg-linear-to-r from-cyan-400 via-indigo-400 to-violet-400 transition-all duration-500 ease-out shadow-[0_0_12px_rgba(34,211,238,0.5)]"
+                        style={{ width: `${metric.level}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
           {/* 3D Skill Cards */}
           <div
             ref={cardsContainerRef}
@@ -345,15 +430,12 @@ export function About() {
             style={{ perspective: "1000px" }}
           >
             {skills.map((skill, index) => (
-              <div
-                key={index}
-                className="skill-card relative group"
-                style={{
-                  transformStyle: "preserve-3d",
-                }}
-              >
-                {/* Card */}
-                <div className="relative h-64 rounded-2xl bg-slate-900/50 backdrop-blur-sm border border-slate-800 overflow-hidden transition-all duration-300">
+              <div key={index} className="skill-card relative group">
+                {/* 3D Spatial Tilt Card */}
+                <Tilt3D
+                  maxTilt={6}
+                  className="relative h-64 rounded-2xl bg-[#080a16]/85 backdrop-blur-xl border border-white/10 overflow-hidden"
+                >
                   {/* Gradient overlay */}
                   <div
                     className={`absolute inset-0 bg-linear-to-br ${skill.color} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}
@@ -386,10 +468,10 @@ export function About() {
                   </div>
 
                   {/* Shine effect */}
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none">
                     <div className="absolute inset-0 bg-linear-to-tr from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
                   </div>
-                </div>
+                </Tilt3D>
               </div>
             ))}
           </div>

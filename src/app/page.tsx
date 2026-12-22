@@ -8,6 +8,8 @@ import {
   WorkExperience,
   Testimonials,
   Contact,
+  RajatAssistant,
+  ScrollTelemetryRail,
 } from "@/components";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -17,6 +19,8 @@ export default function Home() {
       <ReactLenis root />
       <CustomCursor />
       <Navbar />
+      <ScrollTelemetryRail />
+      <RajatAssistant />
       <Toaster position="top-center" richColors />
       <main className="relative">
         <Hero />

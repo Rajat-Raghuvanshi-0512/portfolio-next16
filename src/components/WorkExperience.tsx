@@ -258,28 +258,39 @@ export function WorkExperience() {
     { scope: sectionRef, dependencies: [] }
   );
 
+  const handleCardMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
+  };
+
   return (
     <section
       id="work"
       ref={sectionRef}
-      className="relative w-full overflow-hidden bg-slate-900 py-20"
+      className="relative w-full overflow-hidden bg-[#05050d] py-24"
     >
       {/* Background effects */}
-      <div className="absolute inset-0">
-        <div className="absolute top-1/4 left-1/3 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/3 right-1/3 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl" />
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-1/4 left-1/3 w-96 h-96 bg-violet-600/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-1/3 right-1/3 w-96 h-96 bg-cyan-500/10 rounded-full blur-[120px]" />
       </div>
 
       <div className="relative z-10 px-6">
         <div className="max-w-7xl w-full mx-auto">
           {/* Section Heading */}
           <div className="text-center mb-20">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/5 px-3.5 py-1 font-mono text-xs tracking-widest text-cyan-300 uppercase">
+              <span>02</span>
+              <span className="text-white/20">{"//"}</span>
+              <span>Timeline</span>
+            </div>
             <h2
               ref={headingRef}
               className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-4 tracking-tight"
             >
               Work{" "}
-              <span className="bg-linear-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-cyan-300 via-indigo-400 to-violet-400 bg-clip-text text-transparent">
                 Experience
               </span>
             </h2>
@@ -340,7 +351,10 @@ export function WorkExperience() {
                   >
                     {/* Card */}
                     <div className="relative group ml-0">
-                      <div className="relative rounded-2xl bg-slate-950/80 backdrop-blur-sm border border-slate-800 p-6 md:p-8 overflow-hidden transition-all duration-300">
+                      <div
+                        onMouseMove={handleCardMouseMove}
+                        className="spotlight-card relative rounded-2xl bg-[#080a16]/90 backdrop-blur-xl border border-white/10 p-6 md:p-8 overflow-hidden transition-all duration-300"
+                      >
                         {/* Gradient overlay */}
                         <div
                           className={`absolute inset-0 bg-linear-to-br ${exp.color} opacity-0 group-hover:opacity-10 transition-opacity duration-300`}

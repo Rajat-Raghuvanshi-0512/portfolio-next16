@@ -1,9 +1,19 @@
 import type { Metadata } from "next";
-import { Poppins, JetBrains_Mono } from "next/font/google";
+import { Poppins, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import "lenis/dist/lenis.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Script from "next/script";
+
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  preload: true,
+  fallback: ["system-ui", "sans-serif"],
+  adjustFontFallback: true,
+});
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -188,7 +198,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <head>
         {/* Structured Data - JSON-LD */}
         <Script
@@ -207,7 +217,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${poppins.variable} ${jetbrainsMono.variable} antialiased`}
+        className={`${spaceGrotesk.variable} ${poppins.variable} ${jetbrainsMono.variable} antialiased bg-[#030308] text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200`}
       >
         {children}
         <SpeedInsights />

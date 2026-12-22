@@ -88,24 +88,29 @@ export function Testimonials() {
     <section
       id="testimonials"
       ref={sectionRef}
-      className="relative min-h-screen w-full overflow-hidden bg-slate-950"
+      className="relative min-h-screen w-full overflow-hidden bg-[#030308]"
     >
       {/* Background effects */}
-      <div className="absolute inset-0">
-        <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-pink-600/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/3 left-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl" />
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-violet-600/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-1/3 left-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-[120px]" />
       </div>
 
-      <div className="relative z-10 min-h-screen flex items-center justify-center px-6 py-20">
+      <div className="relative z-10 min-h-screen flex items-center justify-center px-6 py-24">
         <div className="max-w-7xl w-full">
           {/* Section Heading */}
           <div className="text-center mb-16">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/5 px-3.5 py-1 font-mono text-xs tracking-widest text-cyan-300 uppercase">
+              <span>04</span>
+              <span className="text-white/20">{"//"}</span>
+              <span>Feedback</span>
+            </div>
             <h2
               ref={headingRef}
               className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-4 tracking-tight"
             >
               What Others{" "}
-              <span className="bg-linear-to-r from-pink-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-cyan-300 via-indigo-400 to-violet-400 bg-clip-text text-transparent">
                 Say
               </span>
             </h2>
@@ -144,7 +149,7 @@ export function Testimonials() {
                     }}
                   >
                     {/* Card */}
-                    <div className="relative rounded-3xl bg-slate-900/80 backdrop-blur-xl border border-slate-800 p-8 md:p-12 overflow-hidden">
+                    <div className="relative rounded-3xl bg-[#080a16]/90 backdrop-blur-xl border border-white/10 p-8 md:p-12 overflow-hidden">
                       {/* Gradient overlay */}
                       <div className="absolute inset-0 bg-linear-to-br from-pink-500/10 via-purple-500/10 to-blue-500/10" />
 

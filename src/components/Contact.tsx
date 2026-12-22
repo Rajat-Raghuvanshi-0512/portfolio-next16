@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ContactForm from "./forms/ContactForm";
 import { socialLinks } from "@/lib/constants";
+import { QuantumPrism3D } from "./QuantumPrism3D";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -143,29 +144,34 @@ export function Contact() {
     <section
       id="contact"
       ref={sectionRef}
-      className="relative min-h-screen w-full overflow-hidden bg-slate-900"
+      className="relative min-h-screen w-full overflow-hidden bg-[#05050d]"
     >
       {/* Animated Background */}
-      <div className="absolute inset-0">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-pink-600/10 rounded-full blur-3xl" />
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-violet-600/10 rounded-full blur-[120px]" />
         {/* Mouse-following orb */}
         <div
           ref={orbRef}
-          className="absolute top-1/2 left-1/2 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl"
+          className="absolute top-1/2 left-1/2 w-64 h-64 bg-cyan-500/12 rounded-full blur-3xl"
         />
       </div>
 
-      <div className="relative z-10 min-h-screen flex items-center justify-center px-6 py-20">
+      <div className="relative z-10 min-h-screen flex items-center justify-center px-6 py-24">
         <div className="max-w-6xl w-full">
           {/* Section Heading */}
           <div className="text-center mb-16">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/5 px-3.5 py-1 font-mono text-xs tracking-widest text-cyan-300 uppercase">
+              <span>05</span>
+              <span className="text-white/20">{"//"}</span>
+              <span>Transmission</span>
+            </div>
             <h2
               ref={headingRef}
               className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-4 tracking-tight"
             >
               Let&apos;s{" "}
-              <span className="bg-linear-to-r from-purple-400 via-pink-400 to-orange-400 bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-cyan-300 via-indigo-400 to-violet-400 bg-clip-text text-transparent">
                 Connect
               </span>
             </h2>
@@ -181,12 +187,25 @@ export function Contact() {
           <div className="grid md:grid-cols-2 gap-12">
             <ContactForm />
 
-            {/* Contact Info & Social */}
-            <div className="space-y-8">
+            {/* Contact Info, Interactive 3D Prism & Social */}
+            <div className="space-y-6">
+              {/* Interactive 3D Quantum Prism Card */}
+              <div className="relative rounded-2xl bg-[#080a16]/90 backdrop-blur-xl border border-white/10 p-5 overflow-hidden">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="font-mono text-[10px] tracking-widest text-cyan-300 uppercase">
+                    SIGNAL // QUANTUM NODE
+                  </span>
+                  <span className="font-mono text-[10px] text-slate-500">
+                    INTERACTIVE 3D
+                  </span>
+                </div>
+                <QuantumPrism3D />
+              </div>
+
               {/* Contact Details */}
               <div
                 ref={getInTouchRef}
-                className="relative rounded-2xl bg-slate-950/80 backdrop-blur-xl border border-slate-800 p-8 overflow-hidden"
+                className="relative rounded-2xl bg-[#080a16]/90 backdrop-blur-xl border border-white/10 p-8 overflow-hidden"
               >
                 <div className="absolute inset-0 bg-linear-to-br from-blue-500/5 via-purple-500/5 to-pink-500/5" />
 
@@ -241,7 +260,7 @@ export function Contact() {
               {/* Social Links */}
               <div
                 ref={followMeRef}
-                className="relative rounded-2xl bg-slate-950/80 backdrop-blur-xl border border-slate-800 p-8 overflow-hidden"
+                className="relative rounded-2xl bg-[#080a16]/90 backdrop-blur-xl border border-white/10 p-8 overflow-hidden"
               >
                 <div className="absolute inset-0 bg-linear-to-br from-pink-500/5 via-orange-500/5 to-red-500/5" />
 

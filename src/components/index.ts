@@ -1,8 +1,16 @@
 export { Hero } from "./Hero";
+export { HeroCanvas } from "./HeroCanvas";
+export { InteractiveGlobe } from "./InteractiveGlobe";
+export { QuantumPrism3D } from "./QuantumPrism3D";
+export { RajatAssistant } from "./RajatAssistant";
+export { ScrambleText } from "./ScrambleText";
 export { ScrollIndicator } from "./ScrollIndicator";
+export { ScrollTelemetryRail } from "./ScrollTelemetryRail";
+export { Tilt3D } from "./Tilt3D";
 export { About } from "./About";
 export { Projects } from "./Projects";
 export { Navbar } from "./Navbar";
+export { CommandPalette } from "./CommandPalette";
 export { CustomCursor } from "./CustomCursor";
 export { WorkExperience } from "./WorkExperience";
 export { Testimonials } from "./Testimonials";
