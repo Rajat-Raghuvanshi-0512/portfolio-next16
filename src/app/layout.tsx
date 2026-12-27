@@ -40,8 +40,8 @@ const siteConfig = {
   title: "Rajat Raghuvanshi - Full-Stack Developer & Software Engineer",
   description:
     "Experienced Full-Stack Developer with 4+ years specializing in Next.js, React, TypeScript, Node.js, and Blockchain. Building scalable, user-centric web applications with modern technologies and best practices.",
-  url: "https://rajat-raghuvanshi.vercel.app",
-  ogImage: "https://rajat-raghuvanshi.vercel.app/og-image.png",
+  url: "https://madebyrajat.com",
+  ogImage: "https://madebyrajat.com/og-image.png",
   keywords: [
     "Rajat Raghuvanshi",
     "Full-Stack Developer",
@@ -128,8 +128,7 @@ export const metadata: Metadata = {
   },
   manifest: "/site.webmanifest",
   verification: {
-    google:
-      "google-site-verification=dnlE4-DSiupsY6iU57qsyqN3d8UefJfGuUxsNGjBxzE",
+    google: "ueqpUEz0PccACvZYTM2jyiZ7TBOtQYRJxhiNY6JED3w",
   },
   category: "technology",
 };

@@ -4,7 +4,7 @@ User-agent: *
 Allow: /
 
 # Sitemap
-Sitemap: https://rajat-raghuvanshi.vercel.app/sitemap.xml
+Sitemap: https://madebyrajat.com/sitemap.xml
 
 # Disallow crawling of specific paths (if any)
 # Disallow: /api/
