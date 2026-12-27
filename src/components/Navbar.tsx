@@ -5,6 +5,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Command, Menu, Volume2, VolumeX, X } from "lucide-react";
+import { BrandLogo } from "./BrandLogo";
 import { CommandPalette } from "./CommandPalette";
 import { soundEngine } from "@/lib/sound";
 
@@ -118,9 +119,9 @@ export function Navbar() {
           >
             <div
               aria-hidden="true"
-              className="relative flex h-8 w-8 items-center justify-center rounded-lg bg-linear-to-br from-cyan-500/20 to-violet-500/20 border border-cyan-400/30 font-mono text-xs font-bold text-cyan-300 group-hover:border-cyan-300/60 transition-colors"
+              className="relative flex h-8 px-1.5 items-center justify-center rounded-lg bg-[#050816]/80 border border-cyan-400/25 group-hover:border-cyan-300/60 transition-colors shadow-[0_0_16px_rgba(34,211,238,0.12)]"
             >
-              RR
+              <BrandLogo className="h-[18px] w-auto" />
             </div>
             <span className="hidden sm:inline font-mono text-xs tracking-widest text-slate-300 group-hover:text-white transition-colors">
               RAJAT<span className="text-cyan-400">.DEV</span>

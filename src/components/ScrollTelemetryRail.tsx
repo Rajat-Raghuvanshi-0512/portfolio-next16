@@ -59,10 +59,15 @@ export function ScrollTelemetryRail() {
     }
   };
 
+  const isVisible = scrollPct > 4;
+
   return (
     <aside
       aria-label="Scroll section waypoints"
-      className="fixed left-5 top-1/2 -translate-y-1/2 z-80 hidden xl:flex flex-col items-center gap-3 select-none"
+      aria-hidden={!isVisible}
+      className={`fixed left-5 top-1/2 -translate-y-1/2 z-80 hidden xl:flex flex-col items-center gap-3 select-none transition-opacity duration-300 ${
+        isVisible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+      }`}
     >
       <div
         aria-hidden="true"

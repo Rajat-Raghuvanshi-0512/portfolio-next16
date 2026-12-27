@@ -49,7 +49,7 @@ export function ScrollIndicator() {
     <div
       ref={indicatorRef}
       aria-hidden="true"
-      className="absolute bottom-5 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 z-20"
+      className="absolute bottom-5 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 z-30"
     >
       <span className="text-slate-400 text-xs font-medium tracking-widest uppercase">
         Scroll

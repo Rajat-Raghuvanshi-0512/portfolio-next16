@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { Poppins, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import {
+  Poppins,
+  JetBrains_Mono,
+  Space_Grotesk,
+  Bebas_Neue,
+} from "next/font/google";
 import "./globals.css";
 import "lenis/dist/lenis.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -32,6 +37,16 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
   preload: true,
   fallback: ["monospace"],
+  adjustFontFallback: true,
+});
+
+const bebasNeue = Bebas_Neue({
+  variable: "--font-editorial",
+  subsets: ["latin"],
+  weight: ["400"],
+  display: "swap",
+  preload: true,
+  fallback: ["Impact", "sans-serif"],
   adjustFontFallback: true,
 });
 
@@ -216,7 +231,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${spaceGrotesk.variable} ${poppins.variable} ${jetbrainsMono.variable} antialiased bg-[#030308] text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200`}
+        className={`${spaceGrotesk.variable} ${poppins.variable} ${jetbrainsMono.variable} ${bebasNeue.variable} antialiased bg-[#030308] text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200`}
       >
         {children}
         <SpeedInsights />

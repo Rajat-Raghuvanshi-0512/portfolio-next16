@@ -1,8 +1,8 @@
+export { BrandLogo } from "./BrandLogo";
 export { Hero } from "./Hero";
 export { HeroCanvas } from "./HeroCanvas";
 export { InteractiveGlobe } from "./InteractiveGlobe";
 export { QuantumPrism3D } from "./QuantumPrism3D";
-export { RajatAssistant } from "./RajatAssistant";
 export { ScrambleText } from "./ScrambleText";
 export { ScrollIndicator } from "./ScrollIndicator";
 export { ScrollTelemetryRail } from "./ScrollTelemetryRail";

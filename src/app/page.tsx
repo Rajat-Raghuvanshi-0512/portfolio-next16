@@ -8,7 +8,6 @@ import {
   WorkExperience,
   Testimonials,
   Contact,
-  RajatAssistant,
   ScrollTelemetryRail,
 } from "@/components";
 import { Toaster } from "@/components/ui/sonner";
@@ -26,7 +25,6 @@ export default function Home() {
       <CustomCursor />
       <Navbar />
       <ScrollTelemetryRail />
-      <RajatAssistant />
       <Toaster position="top-center" richColors />
       <main id="main-content" tabIndex={-1} className="relative focus:outline-none">
         <Hero />
