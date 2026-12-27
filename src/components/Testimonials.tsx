@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -15,66 +15,76 @@ export function Testimonials() {
   const descriptionRef = useRef<HTMLParagraphElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
   useGSAP(
     () => {
       if (!sectionRef.current || !cardsRef.current) return;
 
-      // Heading entrance
-      gsap.from(headingRef.current, {
-        scrollTrigger: {
-          trigger: headingRef.current,
-          start: "top 100%",
-          end: "top 70%",
-          scrub: 1,
-        },
-        opacity: 0,
-        y: 100,
-        scale: 0.9,
-      });
+      const mm = gsap.matchMedia();
 
-      // Description entrance
-      gsap.from(descriptionRef.current, {
-        scrollTrigger: {
-          trigger: descriptionRef.current,
-          start: "top 80%",
-          end: "top 50%",
-          scrub: 1,
-        },
-        opacity: 0,
-        y: 50,
-        scale: 0.95,
-      });
-
-      // Cards entrance with 3D effect
-      const cards = cardsRef.current.querySelectorAll(".testimonial-card");
-
-      cards.forEach((card) => {
-        gsap.from(card, {
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // Heading entrance
+        gsap.from(headingRef.current, {
           scrollTrigger: {
-            trigger: card,
-            start: "top 85%",
-            end: "top 60%",
+            trigger: headingRef.current,
+            start: "top 100%",
+            end: "top 70%",
             scrub: 1,
           },
           opacity: 0,
           y: 100,
-          rotateX: -45,
-          scale: 0.8,
+          scale: 0.9,
+        });
+
+        // Description entrance
+        gsap.from(descriptionRef.current, {
+          scrollTrigger: {
+            trigger: descriptionRef.current,
+            start: "top 80%",
+            end: "top 50%",
+            scrub: 1,
+          },
+          opacity: 0,
+          y: 50,
+          scale: 0.95,
+        });
+
+        // Cards entrance with 3D effect
+        const cards = cardsRef.current?.querySelectorAll(".testimonial-card");
+
+        cards?.forEach((card) => {
+          gsap.from(card, {
+            scrollTrigger: {
+              trigger: card,
+              start: "top 85%",
+              end: "top 60%",
+              scrub: 1,
+            },
+            opacity: 0,
+            y: 100,
+            rotateX: -45,
+            scale: 0.8,
+          });
         });
       });
+
+      return () => mm.revert();
     },
     { scope: sectionRef, dependencies: [] }
   );
 
-  // Auto-rotate testimonials
-  useGSAP(() => {
-    const interval = setInterval(() => {
+  // Auto-rotate testimonials (paused on hover/focus or reduced motion)
+  useEffect(() => {
+    if (isPaused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const interval = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % testimonials.length);
     }, 5000);
 
-    return () => clearInterval(interval);
-  }, []);
+    return () => window.clearInterval(interval);
+  }, [isPaused]);
 
   const handlePrevious = () => {
     setActiveIndex((prev) => (prev === 0 ? testimonials.length - 1 : prev - 1));
@@ -124,16 +134,33 @@ export function Testimonials() {
           </div>
 
           {/* Testimonials Carousel */}
-          <div ref={cardsRef} className="relative">
+          <div
+            ref={cardsRef}
+            className="relative"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Client testimonials"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            onFocusCapture={() => setIsPaused(true)}
+            onBlurCapture={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                setIsPaused(false);
+              }
+            }}
+          >
             {/* Cards Container */}
             <div className="relative h-150 md:h-125 flex items-center justify-center perspective-[2000px]">
               {testimonials.map((testimonial, index) => {
                 const offset = index - activeIndex;
                 const absOffset = Math.abs(offset);
+                const isActiveSlide = offset === 0;
 
                 return (
                   <div
                     key={testimonial.id}
+                    aria-hidden={!isActiveSlide}
+                    inert={!isActiveSlide}
                     className="testimonial-card absolute w-full max-w-4xl transition-all duration-700 ease-out"
                     style={{
                       transform: `
@@ -144,7 +171,7 @@ export function Testimonials() {
                       `,
                       opacity: absOffset > 1 ? 0 : 1 - absOffset * 0.5,
                       zIndex: testimonials.length - absOffset,
-                      pointerEvents: offset === 0 ? "auto" : "none",
+                      pointerEvents: isActiveSlide ? "auto" : "none",
                       transformStyle: "preserve-3d",
                     }}
                   >
@@ -154,17 +181,25 @@ export function Testimonials() {
                       <div className="absolute inset-0 bg-linear-to-br from-pink-500/10 via-purple-500/10 to-blue-500/10" />
 
                       {/* Quote Icon */}
-                      <div className="absolute top-6 right-6 text-6xl text-purple-500/20">
+                      <div
+                        aria-hidden="true"
+                        className="absolute top-6 right-6 text-6xl text-purple-500/20"
+                      >
                         &#34;
                       </div>
 
                       {/* Content */}
                       <div className="relative z-10">
                         {/* Stars */}
-                        <div className="flex gap-1 mb-6">
+                        <div
+                          className="flex gap-1 mb-6"
+                          role="img"
+                          aria-label={`${testimonial.rating} out of 5 stars`}
+                        >
                           {[...Array(testimonial.rating)].map((_, i) => (
                             <svg
                               key={i}
+                              aria-hidden="true"
                               className="w-6 h-6 text-yellow-400 fill-current"
                               viewBox="0 0 20 20"
                             >
@@ -240,25 +275,31 @@ export function Testimonials() {
 
               {/* Dots */}
               <div
-                className="flex gap-2"
+                className="flex gap-2 items-center"
                 role="tablist"
                 aria-label="Testimonials navigation"
               >
                 {testimonials.map((testimonial, index) => (
                   <button
                     key={index}
+                    type="button"
                     onClick={() => setActiveIndex(index)}
                     role="tab"
                     aria-selected={index === activeIndex}
                     aria-label={`Go to testimonial ${index + 1} from ${
                       testimonial.name
                     }`}
-                    className={`h-2 rounded-full transition-all duration-300 ${
-                      index === activeIndex
-                        ? "w-8 bg-purple-500"
-                        : "w-2 bg-slate-700 hover:bg-slate-600"
-                    }`}
-                  />
+                    className="p-2 -m-2 inline-flex items-center justify-center rounded-full"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`block h-2 rounded-full transition-all duration-300 ${
+                        index === activeIndex
+                          ? "w-8 bg-purple-500"
+                          : "w-2 bg-slate-700 hover:bg-slate-600"
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
 

@@ -53,7 +53,10 @@ export function ScrollTelemetryRail() {
   const jumpTo = (id: string) => {
     soundEngine.playClick();
     const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    if (el) {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    }
   };
 
   return (
@@ -61,15 +64,22 @@ export function ScrollTelemetryRail() {
       aria-label="Scroll section waypoints"
       className="fixed left-5 top-1/2 -translate-y-1/2 z-80 hidden xl:flex flex-col items-center gap-3 select-none"
     >
-      <div className="font-mono text-[10px] tracking-widest text-cyan-400/75">
+      <div
+        aria-hidden="true"
+        className="font-mono text-[10px] tracking-widest text-cyan-400/75"
+      >
         {String(scrollPct).padStart(2, "0")}%
       </div>
 
       <div className="relative flex flex-col items-center gap-3.5 py-2">
         {/* Background Rail */}
-        <div className="pointer-events-none absolute top-2 bottom-2 w-px bg-white/10" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-2 bottom-2 w-px bg-white/10"
+        />
         {/* Dynamic Laser Fill */}
         <div
+          aria-hidden="true"
           className="pointer-events-none absolute top-2 w-px bg-linear-to-b from-cyan-400 to-violet-500 shadow-[0_0_8px_rgba(34,211,238,0.8)] transition-all duration-150"
           style={{ height: `calc((100% - 16px) * ${scrollPct / 100})` }}
         />
@@ -82,9 +92,11 @@ export function ScrollTelemetryRail() {
               type="button"
               onClick={() => jumpTo(wp.id)}
               aria-label={`Jump to ${wp.label}`}
-              className="group relative flex items-center"
+              aria-current={active ? "location" : undefined}
+              className="group relative flex items-center p-2 -m-2 rounded-full"
             >
               <span
+                aria-hidden="true"
                 className={`relative z-10 block rounded-full transition-all duration-300 ${
                   active
                     ? "h-2.5 w-2.5 bg-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.95)] ring-4 ring-cyan-400/20"
@@ -92,10 +104,11 @@ export function ScrollTelemetryRail() {
                 }`}
               />
               <span
-                className={`pointer-events-none absolute left-5 whitespace-nowrap rounded-md px-2 py-0.5 font-mono text-[10px] tracking-widest transition-all duration-200 ${
+                aria-hidden="true"
+                className={`pointer-events-none absolute left-7 whitespace-nowrap rounded-md px-2 py-0.5 font-mono text-[10px] tracking-widest transition-all duration-200 ${
                   active
                     ? "opacity-100 translate-x-0 text-cyan-200 bg-cyan-500/10 border border-cyan-400/25"
-                    : "opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 text-slate-300 bg-black/70 border border-white/10"
+                    : "opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 text-slate-300 bg-black/70 border border-white/10"
                 }`}
               >
                 {wp.code} {"//"} {wp.label}

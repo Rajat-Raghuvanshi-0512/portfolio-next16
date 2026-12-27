@@ -22,120 +22,127 @@ export function Contact() {
     () => {
       if (!sectionRef.current) return;
 
-      // Heading entrance
-      gsap.from(headingRef.current, {
-        scrollTrigger: {
-          trigger: headingRef.current,
-          start: "top 100%",
-          end: "top 70%",
-          scrub: 1,
-        },
-        opacity: 0,
-        y: 100,
-        scale: 0.9,
-      });
+      const mm = gsap.matchMedia();
 
-      // Description entrance
-      gsap.from(descriptionRef.current, {
-        scrollTrigger: {
-          trigger: descriptionRef.current,
-          start: "top 80%",
-          end: "top 50%",
-          scrub: 1,
-        },
-        opacity: 0,
-        y: 50,
-        scale: 0.95,
-      });
-
-      // Get in Touch container entrance
-      if (getInTouchRef.current) {
-        gsap.from(getInTouchRef.current, {
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // Heading entrance
+        gsap.from(headingRef.current, {
           scrollTrigger: {
-            trigger: getInTouchRef.current,
-            start: "top 80%",
-            end: "top 70%",
-            scrub: 1,
-          },
-          opacity: 0,
-          x: 100,
-          scale: 0.95,
-        });
-
-        // Animate individual contact items
-        const contactItems =
-          getInTouchRef.current.querySelectorAll(".contact-item");
-        contactItems.forEach((item, index) => {
-          gsap.from(item, {
-            scrollTrigger: {
-              trigger: getInTouchRef.current,
-              start: "top 80%",
-              toggleActions: "play none none reverse",
-            },
-            opacity: 0,
-            x: 50,
-            delay: index * 0.1,
-            duration: 0.6,
-            ease: "power2.out",
-          });
-        });
-      }
-
-      // Follow Me container entrance
-      if (followMeRef.current) {
-        gsap.from(followMeRef.current, {
-          scrollTrigger: {
-            trigger: followMeRef.current,
+            trigger: headingRef.current,
             start: "top 100%",
             end: "top 70%",
             scrub: 1,
           },
           opacity: 0,
-          x: 100,
+          y: 100,
+          scale: 0.9,
+        });
+
+        // Description entrance
+        gsap.from(descriptionRef.current, {
+          scrollTrigger: {
+            trigger: descriptionRef.current,
+            start: "top 80%",
+            end: "top 50%",
+            scrub: 1,
+          },
+          opacity: 0,
+          y: 50,
           scale: 0.95,
         });
 
-        // Animate social links with stagger
-        const socialItems =
-          followMeRef.current.querySelectorAll(".social-item");
-        socialItems.forEach((item, index) => {
-          gsap.from(item, {
+        // Get in Touch container entrance
+        if (getInTouchRef.current) {
+          gsap.from(getInTouchRef.current, {
             scrollTrigger: {
-              trigger: followMeRef.current,
+              trigger: getInTouchRef.current,
               start: "top 80%",
-              toggleActions: "play none none reverse",
+              end: "top 70%",
+              scrub: 1,
             },
             opacity: 0,
-            scale: 0.8,
-            rotation: -10,
-            delay: index * 0.15,
-            duration: 0.6,
-            ease: "back.out(1.7)",
+            x: 100,
+            scale: 0.95,
           });
-        });
-      }
 
-      // Morph background orb based on mouse position
-      const handleMouseMove = (e: MouseEvent) => {
-        if (!sectionRef.current || !orbRef.current) return;
+          // Animate individual contact items
+          const contactItems =
+            getInTouchRef.current.querySelectorAll(".contact-item");
+          contactItems.forEach((item, index) => {
+            gsap.from(item, {
+              scrollTrigger: {
+                trigger: getInTouchRef.current,
+                start: "top 80%",
+                toggleActions: "play none none reverse",
+              },
+              opacity: 0,
+              x: 50,
+              delay: index * 0.1,
+              duration: 0.6,
+              ease: "power2.out",
+            });
+          });
+        }
 
-        const rect = sectionRef.current.getBoundingClientRect();
-        const x = ((e.clientX - rect.left) / rect.width) * 100;
-        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        // Follow Me container entrance
+        if (followMeRef.current) {
+          gsap.from(followMeRef.current, {
+            scrollTrigger: {
+              trigger: followMeRef.current,
+              start: "top 100%",
+              end: "top 70%",
+              scrub: 1,
+            },
+            opacity: 0,
+            x: 100,
+            scale: 0.95,
+          });
 
-        gsap.to(orbRef.current, {
-          x: (x - 50) * 2,
-          y: (y - 50) * 2,
-          duration: 2,
-          ease: "power2.out",
-        });
-      };
+          // Animate social links with stagger
+          const socialItems =
+            followMeRef.current.querySelectorAll(".social-item");
+          socialItems.forEach((item, index) => {
+            gsap.from(item, {
+              scrollTrigger: {
+                trigger: followMeRef.current,
+                start: "top 80%",
+                toggleActions: "play none none reverse",
+              },
+              opacity: 0,
+              scale: 0.8,
+              rotation: -10,
+              delay: index * 0.15,
+              duration: 0.6,
+              ease: "back.out(1.7)",
+            });
+          });
+        }
 
-      sectionRef.current.addEventListener("mousemove", handleMouseMove);
+        // Morph background orb based on mouse position
+        const handleMouseMove = (e: MouseEvent) => {
+          if (!sectionRef.current || !orbRef.current) return;
 
-      return () => {
-        sectionRef.current?.removeEventListener("mousemove", handleMouseMove);
-      };
+          const rect = sectionRef.current.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width) * 100;
+          const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+          gsap.to(orbRef.current, {
+            x: (x - 50) * 2,
+            y: (y - 50) * 2,
+            duration: 2,
+            ease: "power2.out",
+          });
+        };
+
+        const currentSection = sectionRef.current;
+        currentSection?.addEventListener("mousemove", handleMouseMove);
+
+        return () => {
+          currentSection?.removeEventListener("mousemove", handleMouseMove);
+        };
+      });
+
+      return () => mm.revert();
     },
     { scope: sectionRef, dependencies: [] }
   );
@@ -216,20 +223,29 @@ export function Contact() {
 
                   {/* Email */}
                   <div className="contact-item flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition-transform">
+                    <div
+                      aria-hidden="true"
+                      className="w-12 h-12 rounded-xl bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition-transform"
+                    >
                       📧
                     </div>
                     <div>
                       <p className="text-slate-400 text-sm mb-1">Email</p>
-                      <p className="text-white font-medium transition-colors">
+                      <a
+                        href="mailto:rajat.karnal@gmail.com"
+                        className="text-white font-medium transition-colors rounded"
+                      >
                         rajat.karnal@gmail.com
-                      </p>
+                      </a>
                     </div>
                   </div>
 
                   {/* Location */}
                   <div className="contact-item flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-linear-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition-transform">
+                    <div
+                      aria-hidden="true"
+                      className="w-12 h-12 rounded-xl bg-linear-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition-transform"
+                    >
                       📍
                     </div>
                     <div>
@@ -242,7 +258,10 @@ export function Contact() {
 
                   {/* Availability */}
                   <div className="contact-item flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-linear-to-br from-green-500 to-emerald-500 flex items-center justify-center text-2xl shrink-0">
+                    <div
+                      aria-hidden="true"
+                      className="w-12 h-12 rounded-xl bg-linear-to-br from-green-500 to-emerald-500 flex items-center justify-center text-2xl shrink-0"
+                    >
                       ✅
                     </div>
                     <div>
@@ -281,6 +300,7 @@ export function Contact() {
                       >
                         <div className="flex flex-col items-center gap-2">
                           <div
+                            aria-hidden="true"
                             className={`w-12 h-12 rounded-lg bg-linear-to-br ${social.color} flex items-center justify-center text-2xl group-hover:scale-110 transition-transform`}
                           >
                             <social.icon className="w-6 h-6" />

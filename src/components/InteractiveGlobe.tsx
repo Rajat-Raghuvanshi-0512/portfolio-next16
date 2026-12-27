@@ -282,6 +282,8 @@ export function InteractiveGlobe() {
     >
       <canvas
         ref={canvasRef}
+        role="img"
+        aria-label="Interactive 3D globe showing global remote connectivity from Chandigarh, India"
         className="w-full h-full cursor-grab active:cursor-grabbing touch-none"
       />
       <div className="pointer-events-none absolute bottom-2 right-3 font-mono text-[10px] tracking-widest text-cyan-300/70 uppercase">

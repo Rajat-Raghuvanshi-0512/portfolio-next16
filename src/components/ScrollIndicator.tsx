@@ -14,34 +14,41 @@ export function ScrollIndicator() {
   useGSAP(() => {
     if (!indicatorRef.current || !mouseRef.current) return;
 
-    // Animate mouse wheel
-    gsap.to(mouseRef.current, {
-      y: 8,
-      duration: 0.8,
-      repeat: -1,
-      yoyo: true,
-      ease: "power1.inOut",
+    const mm = gsap.matchMedia();
+
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      // Animate mouse wheel
+      gsap.to(mouseRef.current, {
+        y: 8,
+        duration: 0.8,
+        repeat: -1,
+        yoyo: true,
+        ease: "power1.inOut",
+      });
+
+      // Fade out indicator as you scroll
+      ScrollTrigger.create({
+        start: "top top",
+        end: "+=300",
+        scrub: true,
+        onUpdate: (self) => {
+          if (indicatorRef.current) {
+            gsap.to(indicatorRef.current, {
+              opacity: 1 - self.progress,
+              duration: 0.1,
+            });
+          }
+        },
+      });
     });
 
-    // Fade out indicator as you scroll
-    ScrollTrigger.create({
-      start: "top top",
-      end: "+=300",
-      scrub: true,
-      onUpdate: (self) => {
-        if (indicatorRef.current) {
-          gsap.to(indicatorRef.current, {
-            opacity: 1 - self.progress,
-            duration: 0.1,
-          });
-        }
-      },
-    });
+    return () => mm.revert();
   });
 
   return (
     <div
       ref={indicatorRef}
+      aria-hidden="true"
       className="absolute bottom-5 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 z-20"
     >
       <span className="text-slate-400 text-xs font-medium tracking-widest uppercase">

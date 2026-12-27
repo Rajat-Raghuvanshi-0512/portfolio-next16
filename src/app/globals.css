@@ -120,6 +120,15 @@
   * {
     @apply border-border outline-ring/50;
   }
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #22d3ee;
+    outline-offset: 2px;
+  }
   body {
     @apply bg-[#030308] text-foreground;
     font-family: var(--font-poppins), -apple-system, BlinkMacSystemFont,
@@ -264,4 +273,19 @@
 
 .animate-scanline {
   animation: scanline-sweep 9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+
+  .animate-scanline,
+  .animate-ping,
+  .animate-pulse,
+  .animate-pulse-slow,
+  .animate-rotate-slow {
+    animation: none !important;
+  }
 }

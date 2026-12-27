@@ -69,12 +69,24 @@ export function Navbar() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
+
   const handleNavClick = (id: string) => {
     soundEngine.playClick();
     setMobileMenuOpen(false);
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
     }
   };
 
@@ -95,18 +107,25 @@ export function Navbar() {
           className="glass-hud rounded-2xl px-4 py-2.5 flex items-center justify-between gap-4"
         >
           {/* Brand Monogram */}
-          <button
-            type="button"
-            onClick={() => handleNavClick("home")}
-            className="flex items-center gap-2.5 text-left group"
+          <a
+            href="#home"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick("home");
+            }}
+            aria-label="Rajat Raghuvanshi - Back to top"
+            className="flex items-center gap-2.5 text-left group rounded-lg"
           >
-            <div className="relative flex h-8 w-8 items-center justify-center rounded-lg bg-linear-to-br from-cyan-500/20 to-violet-500/20 border border-cyan-400/30 font-mono text-xs font-bold text-cyan-300 group-hover:border-cyan-300/60 transition-colors">
+            <div
+              aria-hidden="true"
+              className="relative flex h-8 w-8 items-center justify-center rounded-lg bg-linear-to-br from-cyan-500/20 to-violet-500/20 border border-cyan-400/30 font-mono text-xs font-bold text-cyan-300 group-hover:border-cyan-300/60 transition-colors"
+            >
               RR
             </div>
             <span className="hidden sm:inline font-mono text-xs tracking-widest text-slate-300 group-hover:text-white transition-colors">
               RAJAT<span className="text-cyan-400">.DEV</span>
             </span>
-          </button>
+          </a>
 
           {/* Desktop Nav Links */}
           <ul className="hidden md:flex items-center gap-1">
@@ -114,17 +133,21 @@ export function Navbar() {
               const isActive = activeSection === item.id;
               return (
                 <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => handleNavClick(item.id)}
-                    className={`relative px-3.5 py-1.5 rounded-xl text-xs font-medium tracking-wide transition-all duration-200 ${
+                  <a
+                    href={`#${item.id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavClick(item.id);
+                    }}
+                    aria-current={isActive ? "location" : undefined}
+                    className={`inline-block relative px-3.5 py-1.5 rounded-xl text-xs font-medium tracking-wide transition-all duration-200 ${
                       isActive
                         ? "text-cyan-200 bg-cyan-400/12 border border-cyan-400/25 shadow-[0_0_20px_rgba(34,211,238,0.12)]"
                         : "text-slate-400 hover:text-white border border-transparent hover:bg-white/5"
                     }`}
                   >
                     {item.label}
-                  </button>
+                  </a>
                 </li>
               );
             })}
@@ -136,6 +159,7 @@ export function Navbar() {
               type="button"
               onClick={() => soundEngine.toggle()}
               aria-label={soundOn ? "Mute sci-fi audio" : "Enable sci-fi audio"}
+              aria-pressed={soundOn}
               data-cursor={soundOn ? "SFX ON" : "SFX OFF"}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 font-mono text-[11px] transition-all ${
                 soundOn
@@ -144,9 +168,9 @@ export function Navbar() {
               }`}
             >
               {soundOn ? (
-                <Volume2 className="w-3.5 h-3.5 text-cyan-300" />
+                <Volume2 className="w-3.5 h-3.5 text-cyan-300" aria-hidden="true" />
               ) : (
-                <VolumeX className="w-3.5 h-3.5" />
+                <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
               )}
               <span className="hidden sm:inline">{soundOn ? "SFX" : "MUTE"}</span>
             </button>
@@ -158,10 +182,11 @@ export function Navbar() {
                 setPaletteOpen(true);
               }}
               aria-label="Open command palette"
+              aria-haspopup="dialog"
               data-cursor="CMD"
               className="inline-flex items-center gap-1.5 rounded-xl bg-white/5 hover:bg-cyan-500/15 border border-white/10 hover:border-cyan-400/35 px-3 py-1.5 font-mono text-xs text-slate-300 hover:text-cyan-200 transition-all"
             >
-              <Command className="w-3.5 h-3.5 text-cyan-400" />
+              <Command className="w-3.5 h-3.5 text-cyan-400" aria-hidden="true" />
               <span>K</span>
             </button>
 
@@ -169,12 +194,14 @@ export function Navbar() {
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-menu"
               className="md:hidden inline-flex items-center justify-center rounded-xl bg-white/5 border border-white/10 p-1.5 text-slate-300 hover:text-white"
             >
               {mobileMenuOpen ? (
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               ) : (
-                <Menu className="w-4 h-4" />
+                <Menu className="w-4 h-4" aria-hidden="true" />
               )}
             </button>
           </div>
@@ -182,22 +209,29 @@ export function Navbar() {
 
         {/* Mobile Dropdown */}
         {mobileMenuOpen && (
-          <div className="md:hidden mt-2 glass-hud rounded-2xl p-2 flex flex-col gap-1">
+          <div
+            id="mobile-nav-menu"
+            className="md:hidden mt-2 glass-hud rounded-2xl p-2 flex flex-col gap-1"
+          >
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.id;
               return (
-                <button
+                <a
                   key={item.id}
-                  type="button"
-                  onClick={() => handleNavClick(item.id)}
-                  className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                  href={`#${item.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick(item.id);
+                  }}
+                  aria-current={isActive ? "location" : undefined}
+                  className={`block w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                     isActive
                       ? "bg-cyan-400/15 text-cyan-200 border border-cyan-400/25"
                       : "text-slate-300 hover:bg-white/5 hover:text-white"
                   }`}
                 >
                   {item.label}
-                </button>
+                </a>
               );
             })}
           </div>

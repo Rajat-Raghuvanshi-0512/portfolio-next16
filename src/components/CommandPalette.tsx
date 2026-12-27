@@ -58,13 +58,16 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     INITIAL_TERMINAL_LINES
   );
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const terminalEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToSection = (id: string) => {
     onOpenChange(false);
     const el = document.querySelector(id);
     if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
     }
   };
 
@@ -211,11 +214,44 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
   useEffect(() => {
     if (open) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
       setQuery("");
       setSelectedIndex(0);
       window.setTimeout(() => inputRef.current?.focus(), 30);
+    } else if (previousFocusRef.current) {
+      previousFocusRef.current.focus();
+      previousFocusRef.current = null;
     }
-  }, [open, mode]);
+  }, [open]);
+
+  useEffect(() => {
+    if (open) {
+      window.setTimeout(() => inputRef.current?.focus(), 30);
+    }
+  }, [mode, open]);
+
+  // Trap keyboard focus inside dialog while open
+  useEffect(() => {
+    if (!open) return;
+    const handleTab = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || !dialogRef.current) return;
+      const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", handleTab);
+    return () => window.removeEventListener("keydown", handleTab);
+  }, [open]);
 
   useEffect(() => {
     setSelectedIndex(0);
@@ -336,14 +372,17 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
       aria-label="Command Palette"
     >
       <div
+        ref={dialogRef}
         className="glass-hud w-full max-w-2xl rounded-2xl overflow-hidden border border-cyan-400/20 shadow-[0_0_80px_rgba(34,211,238,0.15)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Mode Switcher */}
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2" role="tablist" aria-label="Palette mode">
             <button
               type="button"
+              role="tab"
+              aria-selected={mode === "commands"}
               onClick={() => setMode("commands")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs transition-colors ${
                 mode === "commands"
@@ -351,11 +390,13 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                   : "text-slate-400 hover:text-white"
               }`}
             >
-              <Command className="w-3.5 h-3.5" />
+              <Command className="w-3.5 h-3.5" aria-hidden="true" />
               COMMANDS
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={mode === "terminal"}
               onClick={() => setMode("terminal")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs transition-colors ${
                 mode === "terminal"
@@ -363,7 +404,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                   : "text-slate-400 hover:text-white"
               }`}
             >
-              <Terminal className="w-3.5 h-3.5" />
+              <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
               TERMINAL
             </button>
           </div>
@@ -373,7 +414,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
             aria-label="Close command palette"
             className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -381,13 +422,14 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           <>
             {/* Search Input */}
             <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3.5">
-              <Search className="w-4 h-4 text-cyan-400 shrink-0" />
+              <Search className="w-4 h-4 text-cyan-400 shrink-0" aria-hidden="true" />
               <input
                 ref={inputRef}
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleCommandKeyDown}
+                aria-label="Search commands"
                 placeholder="Type a command or jump to a section..."
                 className="w-full bg-transparent text-sm text-white placeholder:text-slate-500 focus:outline-none"
               />
@@ -445,7 +487,12 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
         ) : (
           /* Interactive Terminal Mode */
           <div className="p-4 font-mono text-xs">
-            <div className="h-64 overflow-y-auto space-y-2 pr-2 mb-3">
+            <div
+              role="log"
+              aria-live="polite"
+              aria-label="Terminal output"
+              className="h-64 overflow-y-auto space-y-2 pr-2 mb-3"
+            >
               {terminalLines.map((line, i) => (
                 <div
                   key={i}
@@ -467,14 +514,17 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                 e.preventDefault();
                 runTerminalCommand(terminalInput);
               }}
-              className="flex items-center gap-2 rounded-xl bg-black/50 border border-white/10 px-3 py-2.5"
+              className="flex items-center gap-2 rounded-xl bg-black/50 border border-white/10 focus-within:border-cyan-400/40 px-3 py-2.5"
             >
-              <span className="text-cyan-400">rajat@portfolio:~$</span>
+              <span aria-hidden="true" className="text-cyan-400">
+                rajat@portfolio:~$
+              </span>
               <input
                 ref={inputRef}
                 type="text"
                 value={terminalInput}
                 onChange={(e) => setTerminalInput(e.target.value)}
+                aria-label="Terminal command input"
                 placeholder="help"
                 className="flex-1 bg-transparent text-white placeholder:text-slate-600 focus:outline-none"
               />

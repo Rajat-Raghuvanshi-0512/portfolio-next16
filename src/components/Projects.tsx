@@ -105,6 +105,7 @@ export function Projects() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const deckRef = useRef<HTMLDivElement>(null);
+  const railButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const categories = useMemo(
     () => ["All", ...Array.from(new Set(projects.map((p) => p.category)))],
@@ -129,29 +130,35 @@ export function Projects() {
     () => {
       if (!sectionRef.current) return;
 
-      gsap.from(headingRef.current, {
-        scrollTrigger: {
-          trigger: headingRef.current,
-          start: "top 85%",
-          toggleActions: "play none none none",
-        },
-        opacity: 0,
-        y: 40,
-        duration: 0.7,
-        ease: "power3.out",
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(headingRef.current, {
+          scrollTrigger: {
+            trigger: headingRef.current,
+            start: "top 85%",
+            toggleActions: "play none none none",
+          },
+          opacity: 0,
+          y: 40,
+          duration: 0.7,
+          ease: "power3.out",
+        });
+
+        gsap.from(deckRef.current, {
+          scrollTrigger: {
+            trigger: deckRef.current,
+            start: "top 85%",
+            toggleActions: "play none none none",
+          },
+          opacity: 0,
+          y: 50,
+          duration: 0.8,
+          ease: "power3.out",
+        });
       });
 
-      gsap.from(deckRef.current, {
-        scrollTrigger: {
-          trigger: deckRef.current,
-          start: "top 85%",
-          toggleActions: "play none none none",
-        },
-        opacity: 0,
-        y: 50,
-        duration: 0.8,
-        ease: "power3.out",
-      });
+      return () => mm.revert();
     },
     { scope: sectionRef, dependencies: [] }
   );
@@ -175,6 +182,7 @@ export function Projects() {
         : (currentIdx - 1 + filteredProjects.length) % filteredProjects.length;
     soundEngine.playClick();
     setSelectedId(filteredProjects[nextIdx].id);
+    railButtonRefs.current[nextIdx]?.focus();
   };
 
   return (
@@ -225,6 +233,7 @@ export function Projects() {
                 <button
                   key={cat}
                   type="button"
+                  aria-pressed={isActive}
                   onClick={() => {
                     soundEngine.playClick();
                     setActiveCategory(cat);
@@ -267,7 +276,11 @@ export function Projects() {
                 return (
                   <button
                     key={project.id}
+                    ref={(el) => {
+                      railButtonRefs.current[idx] = el;
+                    }}
                     type="button"
+                    aria-current={isSelected ? "true" : undefined}
                     onClick={() => {
                       soundEngine.playClick();
                       setSelectedId(project.id);
@@ -347,9 +360,15 @@ export function Projects() {
                 </div>
 
                 {/* Overview / Architecture Blueprint Toggle */}
-                <div className="inline-flex items-center gap-1 rounded-xl bg-black/45 border border-white/10 p-1">
+                <div
+                  role="tablist"
+                  aria-label="Project view mode"
+                  className="inline-flex items-center gap-1 rounded-xl bg-black/45 border border-white/10 p-1"
+                >
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={inspectorTab === "overview"}
                     onClick={() => {
                       soundEngine.playClick();
                       setInspectorTab("overview");
@@ -360,11 +379,13 @@ export function Projects() {
                         : "text-slate-400 hover:text-white border border-transparent"
                     }`}
                   >
-                    <Layers className="w-3.5 h-3.5" />
+                    <Layers className="w-3.5 h-3.5" aria-hidden="true" />
                     OVERVIEW
                   </button>
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={inspectorTab === "blueprint"}
                     onClick={() => {
                       soundEngine.playClick();
                       setInspectorTab("blueprint");
@@ -375,7 +396,7 @@ export function Projects() {
                         : "text-slate-400 hover:text-white border border-transparent"
                     }`}
                   >
-                    <Cpu className="w-3.5 h-3.5" />
+                    <Cpu className="w-3.5 h-3.5" aria-hidden="true" />
                     BLUEPRINT
                   </button>
                 </div>
@@ -461,7 +482,7 @@ export function Projects() {
                   data-cursor="LAUNCH"
                   className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-r from-cyan-400 via-sky-400 to-violet-400 hover:opacity-95 px-5 py-3.5 text-sm font-semibold text-slate-950 transition-all shadow-[0_0_25px_rgba(34,211,238,0.28)]"
                 >
-                  <ExternalLink className="w-4 h-4" />
+                  <ExternalLink className="w-4 h-4" aria-hidden="true" />
                   Launch Live App
                 </a>
                 <a
@@ -474,7 +495,7 @@ export function Projects() {
                   data-cursor="SOURCE"
                   className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 hover:border-cyan-400/45 px-5 py-3.5 text-sm font-semibold text-white transition-all"
                 >
-                  <Code2 className="w-4 h-4 text-cyan-300" />
+                  <Code2 className="w-4 h-4 text-cyan-300" aria-hidden="true" />
                   Inspect Source
                 </a>
               </div>

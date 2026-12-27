@@ -31,7 +31,9 @@ export function CustomCursor() {
 
     const mm = gsap.matchMedia();
 
-    mm.add("(min-width: 768px)", () => {
+    mm.add(
+      "(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+      () => {
       const xCursor = gsap.quickTo(cursorRef.current, "x", {
         duration: 0.4,
         ease: "power3.out",
@@ -145,7 +147,9 @@ export function CustomCursor() {
 
     const mm = gsap.matchMedia();
 
-    mm.add("(min-width: 768px)", () => {
+    mm.add(
+      "(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+      () => {
       gsap.to(cursorRef.current, {
         scale: isPointer ? 0.35 : 1,
         opacity: isPointer ? 0.5 : 1,
@@ -169,7 +173,9 @@ export function CustomCursor() {
 
     const mm = gsap.matchMedia();
 
-    mm.add("(min-width: 768px)", () => {
+    mm.add(
+      "(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+      () => {
       gsap.to(cursorRef.current, {
         opacity: isHidden ? 0 : 1,
         duration: 0.2,
@@ -184,7 +190,8 @@ export function CustomCursor() {
       {/* Main Cursor Circle */}
       <div
         ref={cursorRef}
-        className="fixed top-0 left-0 w-9 h-9 pointer-events-none z-9999 hidden md:block"
+        aria-hidden="true"
+        className="fixed top-0 left-0 w-9 h-9 pointer-events-none z-9999 hidden md:block motion-reduce:hidden"
         style={{
           transform: "translate(-50%, -50%)",
         }}
@@ -201,7 +208,8 @@ export function CustomCursor() {
       {/* Cursor Dot */}
       <div
         ref={cursorDotRef}
-        className="fixed top-0 left-0 w-1.5 h-1.5 pointer-events-none z-9999 hidden md:block"
+        aria-hidden="true"
+        className="fixed top-0 left-0 w-1.5 h-1.5 pointer-events-none z-9999 hidden md:block motion-reduce:hidden"
         style={{
           transform: "translate(-50%, -50%)",
         }}
@@ -212,7 +220,8 @@ export function CustomCursor() {
       {/* Contextual HUD Label Pill */}
       <div
         ref={labelRef}
-        className={`fixed top-0 left-0 pointer-events-none z-9999 hidden md:block transition-opacity duration-200 ${
+        aria-hidden="true"
+        className={`fixed top-0 left-0 pointer-events-none z-9999 hidden md:block motion-reduce:hidden transition-opacity duration-200 ${
           cursorLabel && !isHidden ? "opacity-100" : "opacity-0"
         }`}
       >
@@ -224,7 +233,8 @@ export function CustomCursor() {
       {/* Futuristic Crosshair Lens */}
       <div
         ref={lensRef}
-        className="fixed top-0 left-0 w-24 h-24 pointer-events-none z-9998 hidden md:block"
+        aria-hidden="true"
+        className="fixed top-0 left-0 w-24 h-24 pointer-events-none z-9998 hidden md:block motion-reduce:hidden"
         style={{
           transform: "translate(-50%, -50%) scale(0)",
           opacity: 0,
@@ -267,13 +277,9 @@ export function CustomCursor() {
       </div>
 
       <style jsx global>{`
-        * {
-          cursor: none !important;
-        }
-
-        @media (max-width: 768px) {
+        @media (min-width: 769px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
           * {
-            cursor: auto !important;
+            cursor: none !important;
           }
         }
 

@@ -21,8 +21,8 @@ const contactFormSchema = z.object({
     .string()
     .min(2, { message: "Name must be at least 2 characters" })
     .max(50, { message: "Name must be less than 50 characters" })
-    .regex(/^[a-zA-Z\s]+$/, {
-      message: "Name can only contain letters and spaces",
+    .regex(/^[\p{L}\s.'-]+$/u, {
+      message: "Please enter a valid name",
     }),
   email: z
     .string()
@@ -52,26 +52,34 @@ const ContactForm = () => {
     defaultValues: {
       name: "",
       email: "",
+      subject: "",
       message: "",
     },
     mode: "onBlur", // Validate on blur for better UX
   });
 
   useGSAP(() => {
-    // Form entrance
-    gsap.from(formRef.current, {
-      scrollTrigger: {
-        trigger: formRef.current,
-        start: "top 60%",
-        end: "top 30%",
-        scrub: 1,
-      },
-      opacity: 0,
-      y: 80,
+    const mm = gsap.matchMedia();
+
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      // Form entrance
+      gsap.from(formRef.current, {
+        scrollTrigger: {
+          trigger: formRef.current,
+          start: "top 60%",
+          end: "top 30%",
+          scrub: 1,
+        },
+        opacity: 0,
+        y: 80,
+      });
     });
+
+    return () => mm.revert();
   });
 
   const triggerConfetti = () => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const colors = ["#8b5cf6", "#ec4899", "#f97316"];
     for (let i = 0; i < 30; i++) {
       // Pre-compute random values - safe to use Math.random() in event handlers
@@ -149,7 +157,7 @@ const ContactForm = () => {
           {/* Gradient glow */}
           <div className="absolute inset-0 bg-linear-to-br from-purple-500/5 via-pink-500/5 to-orange-500/5" />
           <div className="relative z-10 space-y-6 h-full flex flex-col">
-            <h2 className="text-2xl font-bold text-white mb-6">Contact Me</h2>
+            <h3 className="text-2xl font-bold text-white mb-6">Contact Me</h3>
             {/* Name Field */}
             <FormField
               control={form.control}
@@ -163,6 +171,7 @@ const ContactForm = () => {
                     <input
                       {...field}
                       type="text"
+                      autoComplete="name"
                       placeholder="John Doe"
                       className="w-full px-4 py-3 bg-slate-900/50 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-300"
                     />
@@ -185,6 +194,7 @@ const ContactForm = () => {
                     <input
                       {...field}
                       type="email"
+                      autoComplete="email"
                       placeholder="john@example.com"
                       className="w-full px-4 py-3 bg-slate-900/50 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-300"
                     />
@@ -251,6 +261,7 @@ const ContactForm = () => {
                       className="animate-spin h-5 w-5"
                       fill="none"
                       viewBox="0 0 24 24"
+                      aria-hidden="true"
                     >
                       <circle
                         className="opacity-25"
@@ -276,6 +287,7 @@ const ContactForm = () => {
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
+                      aria-hidden="true"
                     >
                       <path
                         strokeLinecap="round"

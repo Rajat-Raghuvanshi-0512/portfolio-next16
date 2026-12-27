@@ -278,6 +278,8 @@ export function QuantumPrism3D() {
     >
       <canvas
         ref={canvasRef}
+        role="img"
+        aria-label="Interactive 3D wireframe quantum prism"
         className="w-full h-full cursor-grab active:cursor-grabbing touch-none"
       />
       <div className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-widest text-cyan-300/70 uppercase whitespace-nowrap">

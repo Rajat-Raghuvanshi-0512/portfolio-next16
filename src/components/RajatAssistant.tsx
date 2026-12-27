@@ -102,6 +102,31 @@ export function RajatAssistant() {
   const signalIdRef = useRef(0);
   const msgIdRef = useRef(0);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    if (open) {
+      wasOpenRef.current = true;
+      window.setTimeout(() => closeBtnRef.current?.focus(), 30);
+    } else if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      triggerRef.current?.focus();
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -222,12 +247,19 @@ export function RajatAssistant() {
     <div className="fixed bottom-5 right-5 z-95 flex flex-col items-end">
       {/* Expanded Futuristic Panel */}
       {open && (
-        <div className="mb-3 w-[calc(100vw-2.5rem)] sm:w-[390px] glass-hud rounded-2xl border border-cyan-400/25 overflow-hidden shadow-[0_0_60px_rgba(34,211,238,0.16)]">
+        <div
+          id="rajat-os-panel"
+          role="dialog"
+          aria-label="RAJAT.OS assistant and mini-game"
+          className="mb-3 w-[calc(100vw-2.5rem)] sm:w-[390px] glass-hud rounded-2xl border border-cyan-400/25 overflow-hidden shadow-[0_0_60px_rgba(34,211,238,0.16)]"
+        >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 bg-black/30">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2" role="tablist" aria-label="RAJAT.OS mode">
               <button
                 type="button"
+                role="tab"
+                aria-selected={tab === "ai"}
                 onClick={() => {
                   soundEngine.playClick();
                   setTab("ai");
@@ -238,11 +270,13 @@ export function RajatAssistant() {
                     : "text-slate-400 hover:text-white"
                 }`}
               >
-                <Bot className="w-3.5 h-3.5" />
+                <Bot className="w-3.5 h-3.5" aria-hidden="true" />
                 ASK AI
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={tab === "game"}
                 onClick={() => {
                   soundEngine.playClick();
                   setTab("game");
@@ -253,11 +287,12 @@ export function RajatAssistant() {
                     : "text-slate-400 hover:text-white"
                 }`}
               >
-                <Gamepad2 className="w-3.5 h-3.5" />
+                <Gamepad2 className="w-3.5 h-3.5" aria-hidden="true" />
                 BREACH
               </button>
             </div>
             <button
+              ref={closeBtnRef}
               type="button"
               onClick={() => {
                 soundEngine.playClick();
@@ -266,14 +301,19 @@ export function RajatAssistant() {
               aria-label="Close RAJAT.OS"
               className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
 
           {tab === "ai" ? (
             <div className="flex flex-col h-[390px]">
               {/* Messages */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              <div
+                role="log"
+                aria-live="polite"
+                aria-label="Assistant conversation"
+                className="flex-1 overflow-y-auto p-4 space-y-3"
+              >
                 {messages.map((m) => (
                   <div
                     key={m.id}
@@ -352,6 +392,7 @@ export function RajatAssistant() {
                     type="text"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
+                    aria-label="Ask a question about Rajat"
                     placeholder="Ask about Rajat..."
                     className="flex-1 bg-transparent text-xs text-white placeholder:text-slate-500 focus:outline-none"
                   />
@@ -488,20 +529,23 @@ export function RajatAssistant() {
 
       {/* Floating Toggle Pill */}
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => {
           soundEngine.playClick();
           setOpen((prev) => !prev);
         }}
         data-cursor="RAJAT.OS"
-        aria-label="Open RAJAT.OS assistant and mini-game"
+        aria-label={open ? "Close RAJAT.OS assistant and mini-game" : "Open RAJAT.OS assistant and mini-game"}
+        aria-expanded={open}
+        aria-controls="rajat-os-panel"
         className="glass-hud group inline-flex items-center gap-2.5 rounded-full px-4 py-2.5 border border-cyan-400/35 hover:border-cyan-300/70 shadow-[0_0_30px_rgba(34,211,238,0.2)] hover:scale-105 transition-all"
       >
-        <span className="relative flex h-2.5 w-2.5">
+        <span aria-hidden="true" className="relative flex h-2.5 w-2.5">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75" />
           <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-400" />
         </span>
-        <Sparkles className="w-4 h-4 text-cyan-300" />
+        <Sparkles className="w-4 h-4 text-cyan-300" aria-hidden="true" />
         <span className="font-mono text-xs font-semibold tracking-widest text-white">
           RAJAT<span className="text-cyan-400">.OS</span>
         </span>

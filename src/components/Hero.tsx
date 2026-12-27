@@ -47,41 +47,47 @@ export function Hero() {
     () => {
       if (!heroRef.current) return;
 
-      // Parallax effect on background overlay
-      gsap.to(overlayRef.current, {
-        opacity: 0.3,
-        scale: 1.1,
-        ease: "none",
-        scrollTrigger: {
-          trigger: heroRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: 1,
-        },
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // Parallax effect on background overlay
+        gsap.to(overlayRef.current, {
+          opacity: 0.3,
+          scale: 1.1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 1,
+          },
+        });
+
+        // Fade out content as you scroll
+        [
+          badgeRef.current,
+          titleRef.current,
+          subtitleRef.current,
+          ctaRef.current,
+          descriptionRef.current,
+        ].forEach((element) => {
+          if (element) {
+            gsap.to(element, {
+              opacity: 0,
+              y: -50,
+              ease: "none",
+              scrollTrigger: {
+                trigger: heroRef.current,
+                start: "top top",
+                end: "bottom top",
+                scrub: 1,
+              },
+            });
+          }
+        });
       });
 
-      // Fade out content as you scroll
-      [
-        badgeRef.current,
-        titleRef.current,
-        subtitleRef.current,
-        ctaRef.current,
-        descriptionRef.current,
-      ].forEach((element) => {
-        if (element) {
-          gsap.to(element, {
-            opacity: 0,
-            y: -50,
-            ease: "none",
-            scrollTrigger: {
-              trigger: heroRef.current,
-              start: "top top",
-              end: "bottom top",
-              scrub: 1,
-            },
-          });
-        }
-      });
+      return () => mm.revert();
     },
     { scope: heroRef }
   );
@@ -89,7 +95,9 @@ export function Hero() {
   // Initial entrance animations
   useGSAP(
     () => {
-      const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
         const titleChars = titleRef.current?.querySelectorAll(".char");
         const entranceTl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
@@ -150,9 +158,9 @@ export function Hero() {
             "-=0.3"
           );
         }
-      }, heroRef);
+      });
 
-      return () => ctx.revert();
+      return () => mm.revert();
     },
     { scope: heroRef }
   );
@@ -223,6 +231,7 @@ export function Hero() {
                 <button
                   key={m.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => {
                     soundEngine.playClick();
                     setPhysicsMode(m.id);
@@ -234,7 +243,7 @@ export function Hero() {
                       : "text-slate-400 hover:text-white border border-transparent"
                   }`}
                 >
-                  <Icon className="w-3 h-3" />
+                  <Icon className="w-3 h-3" aria-hidden="true" />
                   {m.label}
                 </button>
               );
@@ -259,12 +268,12 @@ export function Hero() {
           {/* HUD Status Pill */}
           <div ref={badgeRef} className="mb-6 flex justify-center">
             <div className="glass-hud inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 font-mono text-xs tracking-wider text-cyan-200/90">
-              <span className="relative flex h-2 w-2">
+              <span aria-hidden="true" className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
               </span>
               <span>SYSTEM ONLINE</span>
-              <span className="text-white/20">{"//"}</span>
+              <span aria-hidden="true" className="text-white/20">{"//"}</span>
               <span className="text-slate-300">AVAILABLE FOR WORK</span>
             </div>
           </div>
@@ -275,11 +284,15 @@ export function Hero() {
             className="mb-6 text-5xl font-extrabold leading-[1.02] tracking-tight text-white sm:text-7xl md:text-8xl lg:text-9xl min-h-[110px] sm:min-h-[160px] md:min-h-[210px] lg:min-h-[260px]"
             style={{ perspective: "1000px" }}
           >
-            <span className="first-name drop-shadow-[0_0_25px_rgba(255,255,255,0.12)]">
+            <span className="sr-only">Rajat Raghuvanshi</span>
+            <span
+              aria-hidden="true"
+              className="first-name drop-shadow-[0_0_25px_rgba(255,255,255,0.12)]"
+            >
               {splitText("Rajat", false)}
             </span>
-            <br />
-            <span className="last-name">
+            <br aria-hidden="true" />
+            <span aria-hidden="true" className="last-name">
               {splitText("Raghuvanshi", true)}
             </span>
           </h1>
@@ -307,18 +320,20 @@ export function Hero() {
             ref={ctaRef}
             className="flex flex-col sm:flex-row gap-4 justify-center items-center min-h-[56px]"
           >
-            <button
-              onClick={() => window.open("/resume.pdf", "_blank")}
-              aria-label="Download my resume"
+            <a
+              href="/resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="My Resume (opens PDF in new tab)"
               data-cursor="RESUME"
               className="group w-full sm:w-auto relative px-8 py-4 bg-white text-slate-950 font-semibold text-base rounded-xl overflow-hidden transition-all duration-300 hover:scale-[1.03] hover:shadow-[0_0_35px_rgba(34,211,238,0.45)] inline-flex items-center justify-center gap-2"
             >
               <span className="relative z-10 inline-flex items-center gap-2 tracking-wide">
-                <FileText className="w-4 h-4" />
+                <FileText className="w-4 h-4" aria-hidden="true" />
                 My Resume
               </span>
               <div className="absolute inset-0 bg-linear-to-r from-cyan-300 via-sky-300 to-violet-300 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            </button>
+            </a>
             <Button
               asChild
               className="glass-hud px-8 py-4 border border-white/15 text-slate-100 font-semibold text-base rounded-xl transition-all duration-300 hover:border-cyan-400/60 hover:text-white hover:scale-[1.03] hover:shadow-[0_0_30px_rgba(34,211,238,0.2)] tracking-wide h-full bg-white/5 hover:bg-white/10 w-full sm:w-auto"
@@ -329,7 +344,7 @@ export function Hero() {
                 className="inline-flex items-center gap-2"
               >
                 Get In Touch
-                <ArrowUpRight className="w-4 h-4 text-cyan-400" />
+                <ArrowUpRight className="w-4 h-4 text-cyan-400" aria-hidden="true" />
               </Link>
             </Button>
           </div>
@@ -350,6 +365,7 @@ export function Hero() {
                   <button
                     key={m.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => {
                       soundEngine.playClick();
                       setPhysicsMode(m.id);
@@ -360,7 +376,7 @@ export function Hero() {
                         : "text-slate-400 hover:text-white border border-transparent"
                     }`}
                   >
-                    <Icon className="w-3 h-3" />
+                    <Icon className="w-3 h-3" aria-hidden="true" />
                     {m.label}
                   </button>
                 );

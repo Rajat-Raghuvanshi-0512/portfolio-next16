@@ -25,7 +25,7 @@ export function WorkExperience() {
       const mm = gsap.matchMedia();
 
       // Mobile: Simple animations without timeline effects
-      mm.add("(max-width: 767px)", () => {
+      mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => {
         // Simple heading entrance
         gsap.from(headingRef.current, {
           scrollTrigger: {
@@ -93,7 +93,7 @@ export function WorkExperience() {
       });
 
       // Desktop: Complex animations with timeline
-      mm.add("(min-width: 768px)", () => {
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
         // Heading entrance
         gsap.from(headingRef.current, {
           scrollTrigger: {
@@ -321,7 +321,10 @@ export function WorkExperience() {
                   style={{ perspective: "1000px" }}
                 >
                   {/* Timeline Dot */}
-                  <div className="timeline-dot absolute left-1/2 top-8 -translate-x-1/2 z-20 hidden md:block">
+                  <div
+                    aria-hidden="true"
+                    className="timeline-dot absolute left-1/2 top-8 -translate-x-1/2 z-20 hidden md:block"
+                  >
                     <div className="relative">
                       {/* Pulsing ring */}
                       <div className="absolute inset-0 w-8 h-8 rounded-full bg-white/20 animate-ping" />
@@ -331,7 +334,7 @@ export function WorkExperience() {
                       >
                         <Image
                           src={exp.logo}
-                          alt={`${exp.company} logo`}
+                          alt=""
                           width={20}
                           height={20}
                           className="w-4 h-4 object-contain"
@@ -379,6 +382,7 @@ export function WorkExperience() {
                                   fill="none"
                                   stroke="currentColor"
                                   viewBox="0 0 24 24"
+                                  aria-hidden="true"
                                 >
                                   <path
                                     strokeLinecap="round"
@@ -415,6 +419,7 @@ export function WorkExperience() {
                                 className="flex items-start text-slate-300 font-light leading-relaxed li-item"
                               >
                                 <span
+                                  aria-hidden="true"
                                   className={`text-transparent bg-linear-to-r ${exp.color} bg-clip-text mr-3 mt-1 shrink-0 font-bold`}
                                 >
                                   ▸
@@ -438,7 +443,7 @@ export function WorkExperience() {
           </div>
 
           {/* Timeline End Marker */}
-          <div className="flex justify-center mt-16 md:-mt-1">
+          <div aria-hidden="true" className="flex justify-center mt-16 md:-mt-1">
             <div className="w-16 h-16 rounded-full bg-linear-to-br from-purple-500 to-pink-500 flex items-center justify-center text-2xl shadow-lg border-4 border-slate-900">
               🚀
             </div>

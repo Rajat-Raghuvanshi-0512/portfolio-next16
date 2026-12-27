@@ -66,7 +66,7 @@ export function About() {
       const mm = gsap.matchMedia();
 
       // Mobile animations (below 768px)
-      mm.add("(max-width: 767px)", () => {
+      mm.add("(max-width: 767px) and (prefers-reduced-motion: no-preference)", () => {
         // Simple fade in heading
         gsap.from(headingRef.current, {
           scrollTrigger: {
@@ -171,7 +171,7 @@ export function About() {
       });
 
       // Desktop animations (768px and above) — smooth natural reveals without scroll pinning
-      mm.add("(min-width: 768px)", () => {
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
         gsap.from(headingRef.current, {
           scrollTrigger: {
             trigger: headingRef.current,
@@ -380,13 +380,19 @@ export function About() {
                     Interactive Stack Diagnostics
                   </h3>
                 </div>
-                <div className="inline-flex items-center gap-1 rounded-xl bg-black/40 border border-white/10 p-1">
+                <div
+                  role="tablist"
+                  aria-label="Stack diagnostic domains"
+                  className="inline-flex items-center gap-1 rounded-xl bg-black/40 border border-white/10 p-1"
+                >
                   {STACK_DOMAINS.map((domain) => {
                     const active = domain.id === activeDomain;
                     return (
                       <button
                         key={domain.id}
                         type="button"
+                        role="tab"
+                        aria-selected={active}
                         onClick={() => {
                           soundEngine.playClick();
                           setActiveDomain(domain.id);
@@ -411,7 +417,14 @@ export function About() {
                       <span className="text-slate-200">{metric.name}</span>
                       <span className="text-cyan-300">{metric.level}%</span>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-white/5 overflow-hidden border border-white/5">
+                    <div
+                      role="progressbar"
+                      aria-label={metric.name}
+                      aria-valuenow={metric.level}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      className="h-2 w-full rounded-full bg-white/5 overflow-hidden border border-white/5"
+                    >
                       <div
                         className="h-full rounded-full bg-linear-to-r from-cyan-400 via-indigo-400 to-violet-400 transition-all duration-500 ease-out shadow-[0_0_12px_rgba(34,211,238,0.5)]"
                         style={{ width: `${metric.level}%` }}
