@@ -9,6 +9,7 @@ import "./globals.css";
 import "lenis/dist/lenis.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Script from "next/script";
+import { siteConfig } from "@/config/site";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -39,7 +40,6 @@ const jetbrainsMono = JetBrains_Mono({
   fallback: ["monospace"],
   adjustFontFallback: true,
 });
-
 const bebasNeue = Bebas_Neue({
   variable: "--font-editorial",
   subsets: ["latin"],
@@ -49,47 +49,12 @@ const bebasNeue = Bebas_Neue({
   fallback: ["Impact", "sans-serif"],
   adjustFontFallback: true,
 });
-
-const siteConfig = {
-  name: "Rajat Raghuvanshi",
-  title: "Rajat Raghuvanshi - Full-Stack Developer & Software Engineer",
-  description:
-    "Experienced Full-Stack Developer with 4+ years specializing in Next.js, React, TypeScript, Node.js, and Blockchain. Building scalable, user-centric web applications with modern technologies and best practices.",
-  url: "https://madebyrajat.com",
-  ogImage: "https://madebyrajat.com/og-image.png",
-  keywords: [
-    "Rajat Raghuvanshi",
-    "Full-Stack Developer",
-    "Software Engineer",
-    "Next.js Developer",
-    "React Developer",
-    "TypeScript Developer",
-    "Node.js Developer",
-    "Blockchain Developer",
-    "Web3 Developer",
-    "Frontend Developer",
-    "Backend Developer",
-    "MERN Stack Developer",
-    "Portfolio Website",
-    "Web Application Development",
-    "UI/UX Development",
-    "JavaScript Expert",
-    "Software Development",
-    "Freelance Developer",
-  ],
-  author: {
-    name: "Rajat Raghuvanshi",
-    email: "rajat.karnal@gmail.com",
-    github: "https://github.com/Rajat-Raghuvanshi-0512",
-    linkedin: "https://www.linkedin.com/in/rajat-raghuvanshi-315593201/",
-  },
-};
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
+  applicationName: siteConfig.siteName,
   title: {
     default: siteConfig.title,
-    template: `%s | ${siteConfig.name}`,
+    template: `%s | ${siteConfig.siteName}`,
   },
   description: siteConfig.description,
   keywords: siteConfig.keywords,
@@ -121,15 +86,21 @@ export const metadata: Metadata = {
     url: siteConfig.url,
     title: siteConfig.title,
     description: siteConfig.description,
-    siteName: siteConfig.name,
+    siteName: siteConfig.siteName,
     images: [
       {
         url: siteConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: `${siteConfig.name} - Full-Stack Developer Portfolio`,
+        alt: `${siteConfig.siteName} — ${siteConfig.name} Portfolio`,
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.title,
+    description: siteConfig.description,
+    images: [siteConfig.ogImage],
   },
   icons: {
     icon: [
@@ -153,10 +124,25 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: siteConfig.siteName,
+    alternateName: siteConfig.alternateNames,
+    url: siteConfig.url,
+    description: siteConfig.description,
+    author: {
+      "@type": "Person",
+      name: siteConfig.author.name,
+      url: siteConfig.url,
+    },
+  };
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
     name: siteConfig.author.name,
+    alternateName: ["Rajat", siteConfig.siteName, "MadeByRajat"],
     url: siteConfig.url,
     image: siteConfig.ogImage,
     email: siteConfig.author.email,
@@ -165,7 +151,7 @@ export default function RootLayout({
     sameAs: [
       siteConfig.author.github,
       siteConfig.author.linkedin,
-      "https://stackoverflow.com/users/17933816/rajat-raghuvanshi",
+      siteConfig.author.stackoverflow,
     ],
     knowsAbout: [
       "JavaScript",
@@ -195,18 +181,20 @@ export default function RootLayout({
   const organizationJsonLd = {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
+    url: siteConfig.url,
     dateCreated: "2024-01-01T00:00:00Z",
     dateModified: new Date().toISOString(),
     mainEntity: {
       "@type": "Person",
       name: siteConfig.author.name,
-      alternateName: "Rajat",
+      alternateName: ["Rajat", siteConfig.siteName, "MadeByRajat"],
+      url: siteConfig.url,
       description: siteConfig.description,
       image: siteConfig.ogImage,
       sameAs: [
         siteConfig.author.github,
         siteConfig.author.linkedin,
-        "https://stackoverflow.com/users/17933816/rajat-raghuvanshi",
+        siteConfig.author.stackoverflow,
       ],
     },
   };
@@ -215,6 +203,12 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <head>
         {/* Structured Data - JSON-LD */}
+        <Script
+          id="website-schema"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+          strategy="beforeInteractive"
+        />
         <Script
           id="person-schema"
           type="application/ld+json"

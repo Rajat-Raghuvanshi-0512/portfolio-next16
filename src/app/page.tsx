@@ -34,6 +34,17 @@ export default function Home() {
         <Testimonials />
         <Contact />
       </main>
+      <footer className="relative border-t border-white/10 bg-[#030308] py-8 text-center text-xs text-slate-400">
+        <div className="mx-auto max-w-6xl px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <p className="font-mono tracking-wide text-slate-300">
+            Made by Rajat{" "}
+            <span className="text-slate-500">· Rajat Raghuvanshi</span>
+          </p>
+          <p className="text-slate-500">
+            © {new Date().getFullYear()} Made by Rajat. All rights reserved.
+          </p>
+        </div>
+      </footer>
     </>
   );
 }
