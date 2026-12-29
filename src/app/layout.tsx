@@ -8,7 +8,6 @@ import {
 import "./globals.css";
 import "lenis/dist/lenis.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import Script from "next/script";
 import { siteConfig } from "@/config/site";
 
 const spaceGrotesk = Space_Grotesk({
@@ -107,9 +106,12 @@ export const metadata: Metadata = {
       { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
       { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
       { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
-      { url: "/android-chrome-192x192.png", sizes: "192x192", type: "image/png" },
+      {
+        url: "/android-chrome-192x192.png",
+        sizes: "192x192",
+        type: "image/png",
+      },
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
     ],
     shortcut: "/favicon.ico",
     apple: [
@@ -207,25 +209,22 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <head>
         {/* Structured Data - JSON-LD */}
-        <Script
+        <script
           id="website-schema"
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
-          strategy="beforeInteractive"
         />
-        <Script
+        <script
           id="person-schema"
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-          strategy="beforeInteractive"
         />
-        <Script
+        <script
           id="profile-schema"
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(organizationJsonLd),
           }}
-          strategy="beforeInteractive"
         />
       </head>
       <body
